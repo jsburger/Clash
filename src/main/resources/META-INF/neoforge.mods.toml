@@ -12,6 +12,8 @@ issueTrackerURL="https://github.com/jsburger/Clash/issues"
     displayURL=""
 [[mixins]]
     config="${mod_id}.mixins.json"
+[[accessTransformers]]
+    file="META-INF/accesstransformer.cfg"
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

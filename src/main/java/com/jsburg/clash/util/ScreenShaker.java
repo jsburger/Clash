@@ -2,7 +2,7 @@ package com.jsburg.clash.util;
 
 import com.jsburg.clash.registry.Config;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
 import java.util.Random;
 

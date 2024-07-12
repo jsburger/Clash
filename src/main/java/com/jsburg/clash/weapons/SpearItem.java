@@ -94,7 +94,7 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
 
     @Override
     public List<Enchantment> vanillaEnchantments() {
-        return Arrays.asList(Enchantments.MOB_LOOTING, Enchantments.IMPALING);
+        return Arrays.asList(Enchantments.LOOTING, Enchantments.IMPALING);
     }
 
     public int getUseDuration(ItemStack stack) {
@@ -152,7 +152,7 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
 
                 //Get vector to the side of the player
                 Vec3 side = look.cross(UP).scale(0.75);
-                //bro i love xor
+                //i love xor
                 //Flips side based on where the spear actually is on screen
                 if (player.getMainArm() == HumanoidArm.LEFT ^ player.getUsedItemHand() == InteractionHand.OFF_HAND) {
                     side = side.scale(-1);
@@ -163,7 +163,7 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
                     Entity target = rayTraceResult.getEntity();
                     Vec3 hitLocation = rayTraceResult.getLocation();
 
-                    BlockHitResult blockRayTraceResult = player.level().clip(new ClipContext(eyePos, hitLocation, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+                    BlockHitResult blockRayTraceResult = player.level().clip(new ClipContext(eyePos, hitLocation, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
                     if (blockRayTraceResult.getType() == HitResult.Type.MISS) {
 
                         //Server side logic time

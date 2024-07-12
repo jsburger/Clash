@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -84,7 +83,7 @@ public class ClientEvents {
                 Item spear = event.getItemStack().getItem();
                 ISpearAnimation chargeGetter = (ISpearAnimation) spear;
                 int useCount = player.getUseItemRemainingTicks();
-                int useDuration = spear.getUseDuration(event.getItemStack());
+                int useDuration = spear.getUseDuration(event.getItemStack(), player);
                 int useTime = useDuration - useCount;
                 float chargePercent = Math.min((useTime + event.getPartialTick()) / chargeGetter.getMaxCharge(event.getItemStack()), 1);
 

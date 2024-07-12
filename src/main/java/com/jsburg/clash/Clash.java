@@ -1,5 +1,6 @@
 package com.jsburg.clash;
 
+import com.jsburg.clash.data.ClashData;
 import com.jsburg.clash.event.ClientEvents;
 import com.jsburg.clash.registry.*;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -34,6 +35,7 @@ public class Clash
 
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.SERVER_CONFIG);
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_CONFIG);
+        modEventBus.addListener(ClashData::gatherData);
 
         AllItems.ITEMS.register(modEventBus);
         AllSounds.SOUNDS.register(modEventBus);

@@ -1,6 +1,8 @@
 package com.jsburg.clash.weapons.util;
 
 import com.google.common.collect.Multimap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +26,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.entity.PartEntity;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -60,8 +65,8 @@ public class AttackHelper {
     }
     //Referenced from net.minecraft.entity.player.PlayerEntity.attackTargetEntityWithCurrentItem
     public static void doHitStuff(Player player, Entity target, ItemStack weapon, InteractionHand hand) {
-        if (target instanceof EnderDragonPart) {
-            target = ((EnderDragonPart)target).parentMob;
+        if (target instanceof PartEntity) {
+            target = ((PartEntity<?>)target).getParent();
         }
         if (!player.level().isClientSide && target instanceof LivingEntity) {
             ItemStack copy = weapon.copy();
@@ -149,15 +154,13 @@ public class AttackHelper {
     }
 
     public static float getCrit(Player player, Entity target, boolean shouldCrit, boolean doEffects, boolean playCritSound) {
-        net.minecraftforge.event.entity.player.CriticalHitEvent hitResult = net.minecraftforge.common.ForgeHooks.getCriticalHit(player, target, shouldCrit, shouldCrit ? 1.5F : 1.0F);
-        if (hitResult == null) {
-            return 1;
-        }
-        if (hitResult.getDamageModifier() > 1 && doEffects) {
+        var hitResult = CommonHooks.fireCriticalHit(player, target, shouldCrit, shouldCrit ? 1.5F : 1.0F);
+
+        if (hitResult.getDamageMultiplier() > 1 && doEffects) {
             if (playCritSound) playSound(player, SoundEvents.PLAYER_ATTACK_CRIT);
             player.crit(target);
         }
-        return hitResult.getDamageModifier();
+        return hitResult.getDamageMultiplier();
     }
 
     //I feel like this shouldn't be necessary. At least I don't have to write the packets myself, I guess.
@@ -179,21 +182,21 @@ public class AttackHelper {
         world.sendParticles(particle, position.x(), position.y(), position.z(), 0, motion.x(), motion.y(), motion.z(), speed);
     }
 
-    public static void makeParticleServer(Level world, RegistryObject<SimpleParticleType> particle, Vec3 position) {
+    public static void makeParticleServer(Level world, DeferredHolder<ParticleType<?>, SimpleParticleType> particle, Vec3 position) {
         if (world.isClientSide()) return;
         ((ServerLevel) world).sendParticles(particle.get(), position.x(), position.y(), position.z(), 0, 0, 0, 0, 0);
     }
-    public static void makeParticleServer(Level world, RegistryObject<SimpleParticleType> particle, Vec3 position, double xSpeed, double ySpeed, double zSpeed) {
+    public static void makeParticleServer(Level world, DeferredHolder<ParticleType<?>, SimpleParticleType> particle, Vec3 position, double xSpeed, double ySpeed, double zSpeed) {
         if (world.isClientSide()) return;
         ((ServerLevel) world).sendParticles(particle.get(), position.x(), position.y(), position.z(), 0, xSpeed, ySpeed, zSpeed, 1);
     }
 
     public static double getAttackDamage(ItemStack item, Player player, EquipmentSlot equipmentSlot) {
-        Multimap<Attribute, AttributeModifier> multimap = item.getAttributeModifiers(equipmentSlot);
+        Multimap<Holder<Attribute>, AttributeModifier> multimap = item.getAttributeModifiers(equipmentSlot);
 
-        for(Map.Entry<Attribute, AttributeModifier> entry : multimap.entries()) {
+        for(Map.Entry<Holder<Attribute>, AttributeModifier> entry : multimap.entries()) {
             if (entry.getKey().equals(Attributes.ATTACK_DAMAGE)) {
-                return entry.getValue().getAmount() + player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+                return entry.getValue().amount() + player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
             }
         }
 
