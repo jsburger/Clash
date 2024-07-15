@@ -21,12 +21,14 @@ public class AllItems {
 
     public static final DeferredItem<Item> SPEAR = register("spear", () -> new SpearItem(5, 2.0F, (new Item.Properties()).durability(852)));
     public static final DeferredItem<Item> BILLHOOK = register("billhook", () -> new BillhookItem(5, 2.0F, (new Item.Properties()).durability(852)));
+    public static final DeferredItem<Item> ECHOING_SPEAR = register("echoing_spear", () -> new EchoSpearItem(5, 2, (new Item.Properties()).durability(932)));
     public static final DeferredItem<Item> SWEPT_AXE = register("swept_axe", () -> new SweptAxeItem(6, 0.9F, (new Item.Properties()).durability(650)));
     public static final DeferredItem<Item> SWEPT_AXE_HEAD = register("swept_axe_head", () -> new Item(new Item.Properties().stacksTo(1)), CreativeModeTabs.INGREDIENTS);
     public static final DeferredItem<Item> GREATBLADE = register("greatblade", () -> new GreatbladeItem(5, 0.8F,
             (new Item.Properties()).durability(896)));
     public static final DeferredItem<Item> ROD_OF_GALES = register("rod_of_gales", () -> new JumpRodItem(2, 2.0F, (new Item.Properties()).durability(612)));
     //Rescue rod
+    //Rewind rod
 
 
     static final ResourceLocation HAS_THRUM_KEY = Clash.rl("has_thrum");
