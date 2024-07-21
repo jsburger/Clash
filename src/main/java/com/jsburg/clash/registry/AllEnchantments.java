@@ -70,7 +70,7 @@ public class AllEnchantments {
     public static final RegistryObject<Enchantment> THRUM = ENCHANTMENTS.register("thrum", () -> new ThrumEnchantment(Rarity.COMMON, GREATBLADE, EquipmentSlot.MAINHAND));
     public static final RegistryObject<Enchantment> WHIRLING = ENCHANTMENTS.register("whirling", () -> new WhirlingEnchant(Rarity.COMMON, GREATBLADE, EquipmentSlot.MAINHAND));
 
-    public static final DeferredRegister<DataComponentType<?>> ENCHANTMENT_COMPONENTS = DeferredRegister.create(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, Clash.MOD_ID);
+    public static final DeferredRegister.DataComponents ENCHANTMENT_COMPONENTS = DeferredRegister.createDataComponents(Clash.MOD_ID);
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_CHARGE_TIME = registerEnchantmentEffect(
             "modify_min_charge_time", builder -> builder.persistent(EnchantmentValueEffect.CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_MAX_CHARGE = simpleValueEffect("modify_max_charge_time");
@@ -129,7 +129,7 @@ public class AllEnchantments {
     }
 
     private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> registerEnchantmentEffect(String name, UnaryOperator<DataComponentType.Builder<T>> supplier) {
-        return ENCHANTMENT_COMPONENTS.register(name, () -> supplier.apply(DataComponentType.builder()).build());
+        return ENCHANTMENT_COMPONENTS.registerComponentType(name, supplier);
     }
     private static DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> simpleValueEffect(String name) {
         return registerEnchantmentEffect(name, builder -> builder.persistent(EnchantmentValueEffect.CODEC));
