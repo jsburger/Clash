@@ -8,6 +8,7 @@ import com.jsburg.clash.weapons.util.IThirdPersonArmController;
 import com.jsburg.clash.weapons.util.WeaponItem;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -44,7 +45,7 @@ public class JumpRodItem extends WeaponItem implements IThirdPersonArmController
     }
 
     @Override
-    protected List<Enchantment> vanillaEnchantments() {
+    protected List<ResourceKey<Enchantment>> vanillaEnchantments() {
         return Arrays.asList(Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT);
     }
 

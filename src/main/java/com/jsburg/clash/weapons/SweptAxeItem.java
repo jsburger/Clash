@@ -5,6 +5,7 @@ import com.jsburg.clash.registry.AllParticles;
 import com.jsburg.clash.util.ScreenShaker;
 import com.jsburg.clash.weapons.util.AttackHelper;
 import com.jsburg.clash.weapons.util.WeaponItem;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +31,7 @@ public class SweptAxeItem extends WeaponItem {
     }
 
     @Override
-    public List<Enchantment> vanillaEnchantments() {
+    public List<ResourceKey<Enchantment>> vanillaEnchantments() {
         return Arrays.asList(Enchantments.MOB_LOOTING);
     }
 

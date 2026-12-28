@@ -1,6 +1,8 @@
 package com.jsburg.clash.weapons.util;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,15 +53,19 @@ public class WeaponItem extends Item {
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        List<Enchantment> enchants = this.vanillaEnchantments();
-        if (enchants != null && enchants.contains(enchantment)) {
-            return true;
+    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        List<ResourceKey<Enchantment>> enchants = this.vanillaEnchantments();
+        if (enchants != null) {
+            for (var key : enchants) {
+                if (enchantment.is(key)) {
+                    return true;
+                }
+            }
         }
-        return super.canApplyAtEnchantingTable(stack, enchantment);
+        return super.isPrimaryItemFor(stack, enchantment);
     }
 
-    protected List<Enchantment> vanillaEnchantments() {
+    protected List<ResourceKey<Enchantment>> vanillaEnchantments() {
         return null;
     }
 
