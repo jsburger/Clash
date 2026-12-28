@@ -32,14 +32,14 @@ public class BillhookItem extends SpearItem {
     }
 
     @Override
-    public int getMinCharge(ItemStack stack) {
-        int spearMin = super.getMinCharge(stack);
+    public int getMinBaseCharge() {
+        int spearMin = super.getMinBaseCharge();
         return Math.max(spearMin - 2, 0);
     }
 
     @Override
-    public int getMaxCharge(ItemStack stack) {
-        int spearMax = super.getMaxCharge(stack);
+    public int getMaxBaseCharge() {
+        int spearMax = super.getMaxBaseCharge();
         return Math.max(spearMax - 4, 3);
     }
 

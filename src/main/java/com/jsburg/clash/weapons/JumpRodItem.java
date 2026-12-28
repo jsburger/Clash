@@ -34,6 +34,16 @@ public class JumpRodItem extends WeaponItem implements IThirdPersonArmController
     }
 
     @Override
+    public int getMinBaseCharge() {
+        return minCharge;
+    }
+
+    @Override
+    public int getMaxBaseCharge() {
+        return maxCharge;
+    }
+
+    @Override
     protected List<Enchantment> vanillaEnchantments() {
         return Arrays.asList(Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT);
     }
@@ -44,8 +54,8 @@ public class JumpRodItem extends WeaponItem implements IThirdPersonArmController
             int chargeTime = getUseDuration(stack) - timeLeft;
             ItemStack rod = player.getUseItem();
 
-            float chargePercent = Math.min((float) chargeTime / maxCharge, 1);
-            boolean doThrust = !(player.isShiftKeyDown()) && chargeTime > (minCharge) && player.onGround() && !player.isSwimming();
+            float chargePercent = Math.min((float) chargeTime / getMaxCharge(stack), 1);
+            boolean doThrust = !(player.isShiftKeyDown()) && chargeTime > (getMinCharge(stack)) && player.onGround() && !player.isSwimming();
 
             if (doThrust) {
                 player.awardStat(Stats.ITEM_USED.get(this));

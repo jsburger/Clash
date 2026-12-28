@@ -10,7 +10,6 @@ import com.jsburg.clash.enchantments.greatblade.ThrumEnchantment;
 import com.jsburg.clash.enchantments.greatblade.WhirlingEnchant;
 import com.jsburg.clash.enchantments.spear.DashEnchantment;
 import com.jsburg.clash.enchantments.spear.JabEnchantment;
-import com.jsburg.clash.enchantments.spear.TipperEnchantment;
 import com.jsburg.clash.weapons.GreatbladeItem;
 import com.jsburg.clash.weapons.JumpRodItem;
 import com.jsburg.clash.weapons.SpearItem;
@@ -20,6 +19,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -35,6 +35,7 @@ import net.minecraft.world.item.enchantment.effects.AddValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -70,15 +71,19 @@ public class AllEnchantments {
     public static final RegistryObject<Enchantment> THRUM = ENCHANTMENTS.register("thrum", () -> new ThrumEnchantment(Rarity.COMMON, GREATBLADE, EquipmentSlot.MAINHAND));
     public static final RegistryObject<Enchantment> WHIRLING = ENCHANTMENTS.register("whirling", () -> new WhirlingEnchant(Rarity.COMMON, GREATBLADE, EquipmentSlot.MAINHAND));
 
-    public static final DeferredRegister.DataComponents ENCHANTMENT_COMPONENTS = DeferredRegister.createDataComponents(Clash.MOD_ID);
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_CHARGE_TIME = registerEnchantmentEffect(
+    public static final DeferredRegister<DataComponentType<?>> ENCHANTMENT_COMPONENTS = DeferredRegister.create(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, Clash.MOD_ID);
+    //Todo: Effects registry
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_CHARGE_TIME =
+            registerEnchantmentEffect(
             "modify_min_charge_time", builder -> builder.persistent(EnchantmentValueEffect.CODEC));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_MAX_CHARGE = simpleValueEffect("modify_max_charge_time");
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> SWEET_SPOT_DAMAGE = registerEnchantmentEffect(
-            "spear_sweet_spot_damage_modifier", builder -> builder.persistent(EnchantmentValueEffect.CODEC));
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> POST_SPEAR_STAB = registerEnchantmentEffect(
-            "post_spear_stab", builder -> builder.persistent(ConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
-
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_MAX_CHARGE =
+            simpleValueEffect("modify_max_charge_time");
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> SWEET_SPOT_DAMAGE =
+            simpleValueEffect("spear_sweet_spot_damage_modifier");
+//    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> POST_SPEAR_STAB = registerEnchantmentEffect(
+//            "post_spear_stab", builder -> builder.persistent(ConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> POST_SPEAR_STAB =
+        effectWithEntityContext("post_spear_stab");
 
     public static final ResourceKey<Enchantment> FLURRY = key("flurry");
     public static final ResourceKey<Enchantment> SWEET_SPOT = key("sweet_spot");
@@ -128,11 +133,16 @@ public class AllEnchantments {
         return ResourceKey.create(Registries.ENCHANTMENT, Clash.rl(name));
     }
 
-    private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> registerEnchantmentEffect(String name, UnaryOperator<DataComponentType.Builder<T>> supplier) {
-        return ENCHANTMENT_COMPONENTS.registerComponentType(name, supplier);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+	private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> registerEnchantmentEffect(String name, UnaryOperator<DataComponentType.Builder<T>> supplier) {
+        return ENCHANTMENT_COMPONENTS.register(name, () -> ((DataComponentType.Builder)supplier.apply(DataComponentType.builder())).build());
     }
     private static DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> simpleValueEffect(String name) {
         return registerEnchantmentEffect(name, builder -> builder.persistent(EnchantmentValueEffect.CODEC));
     }
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> effectWithEntityContext(String name) {
+        return registerEnchantmentEffect(name, builder -> builder.persistent(ConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
+    }
+
 
 }
