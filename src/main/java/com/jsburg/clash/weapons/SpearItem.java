@@ -1,5 +1,6 @@
 package com.jsburg.clash.weapons;
 
+import com.jsburg.clash.enchantments.EnchantHelper;
 import com.jsburg.clash.enchantments.spear.DashEnchantment;
 import com.jsburg.clash.registry.AllEnchantments;
 import com.jsburg.clash.registry.AllParticles;
@@ -35,9 +36,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -71,7 +72,7 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
 
     @Override
     public List<ResourceKey<Enchantment>> vanillaEnchantments() {
-        return Arrays.asList(Enchantments.LOOTING, Enchantments.IMPALING);
+        return List.of(Enchantments.LOOTING, Enchantments.IMPALING);
     }
 
     public int getUseDuration(ItemStack stack) {
@@ -91,12 +92,10 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
     }
 
     public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
-        if (entityLiving instanceof Player) {
-            Player player = (Player)entityLiving;
-            int chargeTime = getUseDuration(stack) - timeLeft;
-            ItemStack spear = player.getUseItem();
+        if (entityLiving instanceof Player player) {
+			int chargeTime = getUseDuration(stack) - timeLeft;
 
-            float chargePercent = Math.min((float)chargeTime/getMaxCharge(spear), 1);
+            float chargePercent = Math.min((float)chargeTime/getMaxCharge(stack), 1);
 
             boolean hasJab = EnchantmentHelper.getItemEnchantmentLevel(AllEnchantments.JAB.get(), stack) > 0;
 
@@ -139,21 +138,21 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
                         //Server side logic time
                         if (!worldIn.isClientSide) {
                             //Target dragon properly
-                            if (target instanceof EnderDragonPart) {
-                                target = ((EnderDragonPart)target).parentMob;
+                            if (target instanceof PartEntity<?> part) {
+                                target = part.getParent();
                             }
                             //Calls Forge's attacking hook, as this is definitely a direct attack.
                             boolean canAttack = AttackHelper.fullAttackEntityCheck(player, target);
                             if (canAttack) {
-                                float damage = (float) AttackHelper.getAttackDamage(spear, player, EquipmentSlot.MAINHAND);
+                                float damage = (float) AttackHelper.getAttackDamage(stack, player, EquipmentSlot.MAINHAND);
                                 if (canStabCrit(stack) && chargeTime > getMaxCharge(stack) - critThreshold) damage *= AttackHelper.getCrit(player, target, true);
                                 player.resetAttackStrengthTicker();
 
                                 //Sweet Spot check, works by comparing the distance from the furthest point of the attack to the point of contact
-                                if (EnchantmentHelper.getItemEnchantmentLevel(AllEnchantments.SWEET_SPOT.get(), spear) > 0) {
+                                if (EnchantmentHelper.has(stack, AllEnchantments.SWEET_SPOT_DAMAGE.get())) {
                                     double distance = endPos.distanceTo(hitLocation);
                                     if (distance <= sweetSpotSize) {
-                                        damage *= 2;
+                                        damage = EnchantHelper.modifyValue(AllEnchantments.SWEET_SPOT_DAMAGE.get(), stack, damage, player.getRandom());
                                         AttackHelper.playSound(player, AllSounds.WEAPON_SPEAR_MEGA_CRIT.get(), 2f, 1.0f);
                                         for (int i = 0; i <= 5; i++) {
                                             RandomSource rand = worldIn.getRandom();
@@ -162,10 +161,10 @@ public class SpearItem extends WeaponItem implements ISpearAnimation, IThirdPers
                                         }
                                     }
                                 }
-                                damage += AttackHelper.getBonusEnchantmentDamage(spear, target);
+                                damage += AttackHelper.getBonusEnchantmentDamage(stack, target);
 
                                 AttackHelper.attackEntity(player, target, damage);
-                                AttackHelper.doHitStuff(player, target, spear);
+                                AttackHelper.doHitStuff(player, target, stack);
                                 AttackHelper.playSound(player, SoundEvents.PLAYER_ATTACK_STRONG);
 
                                 this.onStabHit(stack, player, (LivingEntity) target, chargePercent);

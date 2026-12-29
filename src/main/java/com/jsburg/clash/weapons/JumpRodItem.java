@@ -46,7 +46,7 @@ public class JumpRodItem extends WeaponItem implements IThirdPersonArmController
 
     @Override
     protected List<ResourceKey<Enchantment>> vanillaEnchantments() {
-        return Arrays.asList(Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT);
+        return List.of(Enchantments.KNOCKBACK, Enchantments.FIRE_ASPECT);
     }
 
     public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {

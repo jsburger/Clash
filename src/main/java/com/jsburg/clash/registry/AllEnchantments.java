@@ -14,6 +14,7 @@ import com.jsburg.clash.weapons.GreatbladeItem;
 import com.jsburg.clash.weapons.JumpRodItem;
 import com.jsburg.clash.weapons.SpearItem;
 import com.jsburg.clash.weapons.SweptAxeItem;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -73,17 +75,21 @@ public class AllEnchantments {
 
     public static final DeferredRegister<DataComponentType<?>> ENCHANTMENT_COMPONENTS = DeferredRegister.create(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, Clash.MOD_ID);
     //Todo: Effects registry
+
+    //Changes charge time of all IChargeWeapons
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_CHARGE_TIME =
             registerEnchantmentEffect(
             "modify_min_charge_time", builder -> builder.persistent(EnchantmentValueEffect.CODEC));
+    //Changes charge time of all IChargeWeapons
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> MODIFY_MAX_CHARGE =
             simpleValueEffect("modify_max_charge_time");
+    //Todo: replace this with a normal damage modifier with a condition. Too complex for now. Needs spear attack reworked.
+    //Affects damage of Sweet Spot
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> SWEET_SPOT_DAMAGE =
             simpleValueEffect("spear_sweet_spot_damage_modifier");
-//    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> POST_SPEAR_STAB = registerEnchantmentEffect(
-//            "post_spear_stab", builder -> builder.persistent(ConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
+    //Used for Jab's slowness effect
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> POST_SPEAR_STAB =
-        effectWithEntityContext("post_spear_stab");
+        effectWith("post_spear_stab", EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY);
 
     public static final ResourceKey<Enchantment> FLURRY = key("flurry");
     public static final ResourceKey<Enchantment> SWEET_SPOT = key("sweet_spot");
@@ -143,6 +149,10 @@ public class AllEnchantments {
     private static DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<EnchantmentEntityEffect>>>> effectWithEntityContext(String name) {
         return registerEnchantmentEffect(name, builder -> builder.persistent(ConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     }
+    private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<List<ConditionalEffect<T>>>> effectWith(String name, Codec<T> codec, LootContextParamSet context) {
+        return registerEnchantmentEffect(name, builder -> builder.persistent(ConditionalEffect.codec(codec, context).listOf()));
+    }
+
 
 
 }

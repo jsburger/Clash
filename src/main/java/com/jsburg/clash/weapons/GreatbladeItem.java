@@ -40,7 +40,7 @@ import java.util.List;
 import static com.jsburg.clash.registry.AllEnchantments.*;
 import static com.jsburg.clash.util.MiscHelper.rotateX;
 
-public class GreatbladeItem extends WeaponItem implements IThirdPersonArmController, IThirdPersonRenderHook, IHitListener, IActiveResetListener {
+public class GreatbladeItem extends WeaponItem implements IThirdPersonArmController, IThirdPersonRenderHook {
 
     private final float baseDamage;
     public GreatbladeItem(float attackDamage, float attackSpeed, Properties properties) {
@@ -99,12 +99,13 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
     }
 
     @Override
-    public void onHit(ItemStack stack, LivingEntity target, boolean isCharged) {
-        if (isCharged) {
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (AttackHelper.weaponIsCharged(attacker)) {
             if (thrumLevel(stack) > 0) setThrum(stack, true);
             int crushing = crushingLevel(stack);
-            target.addEffect(new MobEffectInstance(AllEffects.STAGGERED.get(), (int) (25 * (1 + ((float)crushing/2))), crushing, false, true));
+            target.addEffect(new MobEffectInstance(AllEffects.STAGGERED, (int) (25 * (1 + ((float)crushing/2))), crushing, false, true));
         }
+        return super.hurtEnemy(stack, target, attacker);
     }
 
     private static final String THRUM_KEY = "has_thrum";
@@ -209,9 +210,8 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
     }
 
     @Override
-    public void onHandReset(ItemStack stack, LivingEntity user) {
-        if (user instanceof Player && user.getTicksUsingItem() < getMaxCharge()) {
-            Player player = (Player) user;
+    public void onStopUsing(ItemStack stack, LivingEntity entity, int remaining_count) {
+        if (entity instanceof Player player && entity.getTicksUsingItem() < getMaxCharge()) {
             if (hasSailing(stack)) {
                 player.setDeltaMovement(player.getDeltaMovement().scale(.5));
                 player.resetAttackStrengthTicker();
@@ -219,6 +219,7 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
                 player.causeFoodExhaustion(.5f);
             }
         }
+        super.onStopUsing(stack, entity, remaining_count);
     }
 
     @Override
@@ -281,16 +282,16 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
             float swingPercent = (float)Math.sin(Math.pow(animation.getProgress(partialTicks), .6) * pi);
             //float realSwingPercent = animation.getProgress(partialTicks);
 
-            swordArm.xRot -= .5 * pi * swingPercent;
-            swordArm.zRot += .4 * pi * swingPercent * sideFlip;
-            swordArm.yRot += .1 * pi * swingPercent * sideFlip;
+            swordArm.xRot -= .5f * pi * swingPercent;
+            swordArm.zRot += .4f * pi * swingPercent * sideFlip;
+            swordArm.yRot += .1f * pi * swingPercent * sideFlip;
             swordArm.x += 2.5f * sideFlip * swingPercent;
             swordArm.y -= 6f * swingPercent;
             swordArm.z -= 3f * swingPercent;
 
-            otherArm.xRot -= .4 * pi * swingPercent;
-            otherArm.zRot += .4 * pi * swingPercent * sideFlip;
-            otherArm.yRot += .1 * pi * swingPercent;
+            otherArm.xRot -= .4f * pi * swingPercent;
+            otherArm.zRot += .4f * pi * swingPercent * sideFlip;
+            otherArm.yRot += .1f * pi * swingPercent;
             otherArm.x += 1f * sideFlip * swingPercent;
             otherArm.y += 3f * swingPercent;
             otherArm.z += 4.5f * swingPercent;
@@ -307,7 +308,7 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
             InteractionHand swordHand = MiscHelper.getHandFromSide(player, side);
             ItemAnimator.ItemAnimation animation = ItemAnimator.getAnimation(GreatbladeThirdPersonAnimation.class, player, swordHand);
             if (animation != null) {
-                float progress = animation.getProgress(Minecraft.getInstance().getFrameTime());
+                float progress = animation.getProgress(ItemAnimator.getPartialTick());
                 float pi = (float) Math.PI;
                 float sineProgress = (float)Math.sin(progress * pi);
 

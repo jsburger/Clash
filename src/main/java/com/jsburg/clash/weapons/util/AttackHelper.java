@@ -47,8 +47,11 @@ public class AttackHelper {
         if (!net.minecraftforge.common.ForgeHooks.onPlayerAttackTarget(player, targetEntity)) return false;
         return canAttackEntity(player, targetEntity);
     }
-    public static boolean weaponIsCharged(Player player) {
-        return player.getAttackStrengthScale(0.5F) > 0.9F;
+    public static boolean weaponIsCharged(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            return player.getAttackStrengthScale(0.5F) > 0.9F;
+        }
+        return true;
     }
     public static void playSound(Entity player, SoundEvent sound) {
         playSound(player, sound, 1.0F, 1.0F);

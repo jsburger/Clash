@@ -12,12 +12,12 @@ public interface IChargeWeapon {
 	int getMaxBaseCharge();
 
 	default int getMaxCharge(ItemStack stack) {
-		var value = EnchantHelper.modifyValueForEnchantment(AllEnchantments.MODIFY_MAX_CHARGE.get(), stack, getMaxBaseCharge());
+		var value = EnchantHelper.modifyValue(AllEnchantments.MODIFY_MAX_CHARGE.get(), stack, getMaxBaseCharge());
 		return floor(Math.max(value, 0));
 	}
 
 	default int getMinCharge(ItemStack stack) {
-		var value = EnchantHelper.modifyValueForEnchantment(AllEnchantments.MODIFY_CHARGE_TIME.get(), stack, getMinBaseCharge());
+		var value = EnchantHelper.modifyValue(AllEnchantments.MODIFY_CHARGE_TIME.get(), stack, getMinBaseCharge());
 		return floor(Math.max(value, 0));
 	}
 

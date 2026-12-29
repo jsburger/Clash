@@ -32,7 +32,7 @@ public class SweptAxeItem extends WeaponItem {
 
     @Override
     public List<ResourceKey<Enchantment>> vanillaEnchantments() {
-        return Arrays.asList(Enchantments.MOB_LOOTING);
+        return List.of(Enchantments.LOOTING);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class SweptAxeItem extends WeaponItem {
         if (AttackHelper.weaponIsCharged(player)) {
 
             //Sweep Particle
-            MobEffectInstance retaliation = player.getEffect(AllEffects.RETALIATION.get());
+            MobEffectInstance retaliation = player.getEffect(AllEffects.RETALIATION);
             Vec3 eyepos = player.position().add(0, player.getEyeHeight(), 0);
             AttackHelper.makeParticle(target.level(), AllParticles.AXE_SWEEP.get(),
                     target.position().add(eyepos).scale(.5),

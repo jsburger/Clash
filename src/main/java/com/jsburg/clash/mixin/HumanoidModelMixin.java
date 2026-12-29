@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,13 +20,14 @@ import java.util.Set;
 @Mixin(HumanoidModel.class)
 public class HumanoidModelMixin {
 
-    private static final Set<InteractionHand> hands = ImmutableSet.of(InteractionHand.MAIN_HAND, InteractionHand.OFF_HAND);
+    @Unique
+    private static final Set<InteractionHand> clash$hands = ImmutableSet.of(InteractionHand.MAIN_HAND, InteractionHand.OFF_HAND);
 
     @Inject(method = "setupAttackAnimation", at = @At("HEAD"), cancellable = true)
     private <T extends LivingEntity> void onArmSwing(T entity, float ageInTicks, CallbackInfo ci) {
         if (entity instanceof Player player) {
 
-            for (InteractionHand hand : hands) {
+            for (InteractionHand hand : clash$hands) {
                 boolean active = player.isUsingItem() && hand == player.getUsedItemHand();
                 ItemStack handItem = player.getItemInHand(hand);
                 Item item = handItem.getItem();
