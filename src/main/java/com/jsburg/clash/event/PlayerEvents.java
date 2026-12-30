@@ -8,11 +8,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
-@Mod.EventBusSubscriber(modid = Clash.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PlayerEvents {
 
     @SubscribeEvent
@@ -20,7 +18,7 @@ public class PlayerEvents {
         //Set retaliation to be removed after it has been used.
         Player player = event.getEntity();
         Entity target = event.getTarget();
-        MobEffectInstance retaliation = player.getEffect(AllEffects.RETALIATION.get());
+        MobEffectInstance retaliation = player.getEffect(AllEffects.RETALIATION);
         if (retaliation != null) {
             retaliation.duration = 1;
 

@@ -19,14 +19,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 
-@Mod.EventBusSubscriber(modid = Clash.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class LivingEvents {
 
     //Referenced from Occultism's Butcher's Knife
@@ -60,7 +58,7 @@ public class LivingEvents {
     }
 
     @SubscribeEvent
-    public static void onEntityHurt(LivingHurtEvent event) {
+    public static void onEntityHurt(LivingDamageEvent.Pre event) {
         //CHECK FOR MELEE ATTACKS
         if (wasMeleeCaused(event.getSource())) {
             LivingEntity source = (LivingEntity) event.getSource().getEntity();
@@ -83,25 +81,17 @@ public class LivingEvents {
                 RetaliationEnchantment.onUserHurt(hurtPlayer, EnchantmentHelper.getItemEnchantmentLevel(AllEnchantments.RETALIATION.get(), heldItem));
             }
         }
-        //Remove stagger upon being hurt
-        if (event.getEntity().getEffect(AllEffects.STAGGERED.get()) != null) {
-            event.getEntity().removeEffect(AllEffects.STAGGERED.get());
-        }
     }
 
     @SubscribeEvent
-    public static void onEntityKill(LivingDeathEvent event) {
-        if (wasMeleeCaused(event.getSource())) {
-            LivingEntity source = (LivingEntity) event.getSource().getEntity();
-            LivingEntity target = event.getEntity();
-
-            ItemStack weapon = source.getMainHandItem();
-            int rampageLevel = EnchantmentHelper.getItemEnchantmentLevel(AllEnchantments.RAMPAGE.get(), weapon);
-            if (rampageLevel > 0) {
-                RampageEnchantment.onKill(source, rampageLevel);
-            }
+    public void afterLivingDamage(LivingDamageEvent.Post event) {
+        //Remove stagger upon being hurt
+        if (event.getEntity().getEffect(AllEffects.STAGGERED) != null) {
+            event.getEntity().removeEffect(AllEffects.STAGGERED);
         }
     }
+
+
 
     private static boolean wasMeleeCaused(DamageSource source) {
         return (source.getEntity() instanceof LivingEntity && isMeleeDamage(source));

@@ -84,14 +84,8 @@ public class AttackHelper {
         }
     }
 
-    public static void damageItem(int damage, ItemStack item, Player player) {
-        damageItem(damage, item, player, InteractionHand.MAIN_HAND);
-    }
-    public static void damageItem(int damage, ItemStack item, Player player, InteractionHand hand) {
-        item.hurtAndBreak(damage, player, (p) -> {
-            p.broadcastBreakEvent(hand);
-            net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player, item, hand);
-        });
+        public static void damageItem(int damage, ItemStack item, Player player) {
+        item.hurtAndBreak(damage, player, player.getEquipmentSlotForItem(item));
     }
 
     /**

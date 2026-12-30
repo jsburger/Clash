@@ -66,7 +66,7 @@ public class JumpRodItem extends WeaponItem implements IThirdPersonArmController
                 double boostedPercentage = Math.min(1, chargePercent * 1.4);
                 Vec3 dir = player.getLookAngle().scale(/*Math.sqrt(thrustLevel) * */2 * boostedPercentage);
                 player.push(dir.x, dir.y / 2 + 0.2, dir.z);
-                AttackHelper.damageItem(1, rod, player, player.getUsedItemHand());
+                AttackHelper.damageItem(1, rod, player);
 
                 player.causeFoodExhaustion(0.1f);
             }

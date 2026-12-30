@@ -131,8 +131,8 @@ public class GreatbladeItem extends WeaponItem implements IThirdPersonArmControl
                 if (player instanceof LocalPlayer client) { //Remember: Local Player != Remote Player
                     Input input = client.input;
 
-                    if (input.up) speed += .5;
-                    if (input.down) speed -= .5;
+                    if (input.up) speed += .5f;
+                    if (input.down) speed -= .5f;
                 }
             }
             Vec3 accel = MiscHelper.extractHorizontal(player.getViewVector(1)).scale(speed/((n + 2) /3));
