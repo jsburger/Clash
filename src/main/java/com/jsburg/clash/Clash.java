@@ -1,6 +1,7 @@
 package com.jsburg.clash;
 
 import com.jsburg.clash.data.ClashData;
+import com.jsburg.clash.enchantments.conditions.AllLootItemConditions;
 import com.jsburg.clash.event.ClientEvents;
 import com.jsburg.clash.registry.*;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -40,6 +41,7 @@ public class Clash
         AllItems.ITEMS.register(modEventBus);
         AllSounds.SOUNDS.register(modEventBus);
         AllParticles.PARTICLE_TYPES.register(modEventBus);
+        AllLootItemConditions.CONDITIONS.register(modEventBus);
         //AllEnchantments.ENCHANTMENTS.register(modEventBus);
         //AllEffects.EFFECTS.register(modEventBus);
         //MiscRegistry.ENTITY_TYPES.register(modEventBus);
