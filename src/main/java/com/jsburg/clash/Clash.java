@@ -1,7 +1,7 @@
 package com.jsburg.clash;
 
 import com.jsburg.clash.data.ClashData;
-import com.jsburg.clash.enchantments.conditions.AllLootItemConditions;
+import com.jsburg.clash.enchantments.AllEnchantmentParts;
 import com.jsburg.clash.event.ClientEvents;
 import com.jsburg.clash.registry.*;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -10,11 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.javafmlmod.FMLModContainer;
 import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,7 +39,8 @@ public class Clash
         AllItems.ITEMS.register(modEventBus);
         AllSounds.SOUNDS.register(modEventBus);
         AllParticles.PARTICLE_TYPES.register(modEventBus);
-        AllLootItemConditions.CONDITIONS.register(modEventBus);
+        AllEnchantmentParts.Conditions.REGISTRY.register(modEventBus);
+        AllEnchantmentParts.EntityEffects.REGISTRY.register(modEventBus);
         //AllEnchantments.ENCHANTMENTS.register(modEventBus);
         //AllEffects.EFFECTS.register(modEventBus);
         //MiscRegistry.ENTITY_TYPES.register(modEventBus);

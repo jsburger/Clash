@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
+import java.util.Optional;
+
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
 public class MiscHelper {
@@ -38,6 +40,13 @@ public class MiscHelper {
     }
     public static void rotateZ(PoseStack stack, float deg) {
         stack.mulPose(new Quaternionf().rotateZ(dr(deg)));
+    }
+
+    public static boolean assumeTrue(Optional<Boolean> bool) {
+        return (bool.isEmpty() || bool.get());
+    }
+    public static boolean assumeFalse(Optional<Boolean> bool) {
+        return (bool.isPresent() && bool.get());
     }
 
 //    public static <T extends LivingEntity, M extends EntityModel<T> & ArmedModel> void offsetItemForThirdPerson(M model, HumanoidArm handSide, PoseStack stack) {

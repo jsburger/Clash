@@ -1,6 +1,7 @@
 package com.jsburg.clash.enchantments.conditions;
 
 import com.google.common.collect.ImmutableSet;
+import com.jsburg.clash.enchantments.AllEnchantmentParts;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -18,7 +19,7 @@ public record EntityHasDiedCondition() implements LootItemCondition {
 	@Override
 	public LootItemConditionType getType() {
 		//Called "clash:lethal_attack" in data
-		return AllLootItemConditions.ON_KILL.value();
+		return AllEnchantmentParts.Conditions.ON_KILL.value();
 	}
 
 	@Override

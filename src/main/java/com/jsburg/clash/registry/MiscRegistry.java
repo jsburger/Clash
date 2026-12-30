@@ -17,6 +17,7 @@ public class MiscRegistry {
     // TAGS
     public static final TagKey<EntityType<?>> PORKY = makeEntityTypeTag("porky_entities");
     public static final TagKey<Item> SPEAR_ENCHANTABLE = makeItemTag("spear_enchantable");
+    public static final TagKey<Item> SWEPT_ENCHANTABLE = makeItemTag("swept_axe_enchantable");
 
     private static TagKey<EntityType<?>> makeEntityTypeTag(String id) {
         return TagKey.create(Registries.ENTITY_TYPE, Clash.rl(id));

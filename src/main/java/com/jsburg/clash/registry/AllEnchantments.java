@@ -5,6 +5,8 @@ import com.jsburg.clash.enchantments.MarkerEnchantment;
 import com.jsburg.clash.enchantments.axe.ButcheryEnchantment;
 import com.jsburg.clash.enchantments.axe.RampageEnchantment;
 import com.jsburg.clash.enchantments.axe.RetaliationEnchantment;
+import com.jsburg.clash.enchantments.conditions.EntityHasDiedCondition;
+import com.jsburg.clash.enchantments.effects.ApplyStackingMobEffect;
 import com.jsburg.clash.enchantments.greatblade.CrushingEnchantment;
 import com.jsburg.clash.enchantments.greatblade.ThrumEnchantment;
 import com.jsburg.clash.enchantments.greatblade.WhirlingEnchant;
@@ -15,7 +17,9 @@ import com.jsburg.clash.weapons.JumpRodItem;
 import com.jsburg.clash.weapons.SpearItem;
 import com.jsburg.clash.weapons.SweptAxeItem;
 import com.mojang.serialization.Codec;
+import net.minecraft.advancements.critereon.DamageSourcePredicate;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -26,19 +30,14 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.enchantment.ConditionalEffect;
-import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.item.enchantment.Enchantment.Rarity;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.LevelBasedValue;
-import net.minecraft.world.item.enchantment.effects.AddValue;
-import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
-import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
-import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
+import net.minecraft.world.item.enchantment.effects.*;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -46,7 +45,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
+
+import static com.jsburg.clash.enchantments.conditions.EntityHasDiedCondition.wasLethalAttack;
+import static net.minecraft.advancements.critereon.DamageSourcePredicate.Builder.damageType;
+import static net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition.hasDamageSource;
 
 public class AllEnchantments {
 
@@ -64,7 +68,7 @@ public class AllEnchantments {
     public static final RegistryObject<Enchantment> JAB = ENCHANTMENTS.register("jab", () -> new JabEnchantment(Rarity.VERY_RARE, SPEAR, EquipmentSlot.MAINHAND));
 
     public static final RegistryObject<Enchantment> BUTCHERY = ENCHANTMENTS.register("butchery", () -> new ButcheryEnchantment(Rarity.UNCOMMON, SWEPT, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> RAMPAGE = ENCHANTMENTS.register("rampage", () -> new RampageEnchantment(Rarity.RARE, SWEPT, EquipmentSlot.MAINHAND));
+    //public static final RegistryObject<Enchantment> RAMPAGE = ENCHANTMENTS.register("rampage", () -> new RampageEnchantment(Rarity.RARE, SWEPT, EquipmentSlot.MAINHAND));
     public static final RegistryObject<Enchantment> RETALIATION = ENCHANTMENTS.register("retaliation", () -> new RetaliationEnchantment(Rarity.COMMON, SWEPT, EquipmentSlot.MAINHAND));
 
     public static final RegistryObject<Enchantment> SAILING = ENCHANTMENTS.register("sailing", () -> new MarkerEnchantment(10, 30, Rarity.UNCOMMON, GREATBLADE, EquipmentSlot.MAINHAND));
@@ -93,11 +97,17 @@ public class AllEnchantments {
 
     public static final ResourceKey<Enchantment> FLURRY = key("flurry");
     public static final ResourceKey<Enchantment> SWEET_SPOT = key("sweet_spot");
+    public static final ResourceKey<Enchantment> RAMPAGE = key("rampage");
+
+    private enum WEIGHTS {
+        UNCOMMON;
+    }
 
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         HolderGetter<Item> itemGetter = context.lookup(Registries.ITEM);
         HolderGetter<Enchantment> enchantmentGetter = context.lookup(Registries.ENCHANTMENT);
         var spearEnchants = itemGetter.getOrThrow(MiscRegistry.SPEAR_ENCHANTABLE);
+        var sweptEnchants = itemGetter.getOrThrow(MiscRegistry.SWEPT_ENCHANTABLE);
         register(context, FLURRY,
                 Enchantment.enchantment(
                         Enchantment.definition(
@@ -126,8 +136,40 @@ public class AllEnchantments {
                                 Enchantment.constantCost(50),
                                 4,
                                 EquipmentSlotGroup.HAND
+                        ))
+                        .withSpecialEffect(SWEET_SPOT_DAMAGE.get(), new MultiplyValue(LevelBasedValue.constant(2)))
+                );
+
+        register(context, RAMPAGE,
+                Enchantment.enchantment(
+                        Enchantment.definition(
+                                sweptEnchants,
+                                sweptEnchants,
+                                2,
+                                3,
+                                Enchantment.dynamicCost(10, 8),
+                                Enchantment.dynamicCost(18, 8),
+                                4,
+                                EquipmentSlotGroup.MAINHAND
+                        ))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                new ApplyStackingMobEffect(
+                                        HolderSet.direct(AllEffects.RAMPAGING),
+                                        //Values in seconds
+                                        new LevelBasedValue.Linear(1.5f, 1f),
+                                        new LevelBasedValue.Linear(1.5f, 1f),
+                                        //Potions start at 0 potency
+                                        new LevelBasedValue.Constant(0),
+                                        new LevelBasedValue.Constant(0),
+                                        Optional.of(true),
+                                        Optional.of(false)
+                                        ),
+                                wasLethalAttack()
+                                        .and(hasDamageSource(damageType().isDirect(true)))
                         )
-                )
 
                 );
     }
@@ -139,9 +181,8 @@ public class AllEnchantments {
         return ResourceKey.create(Registries.ENCHANTMENT, Clash.rl(name));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-	private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> registerEnchantmentEffect(String name, UnaryOperator<DataComponentType.Builder<T>> supplier) {
-        return ENCHANTMENT_COMPONENTS.register(name, () -> ((DataComponentType.Builder)supplier.apply(DataComponentType.builder())).build());
+    private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> registerEnchantmentEffect(String name, UnaryOperator<DataComponentType.Builder<T>> supplier) {
+        return ENCHANTMENT_COMPONENTS.register(name, () -> (supplier.apply(DataComponentType.builder())).build());
     }
     private static DeferredHolder<DataComponentType<?>, DataComponentType<EnchantmentValueEffect>> simpleValueEffect(String name) {
         return registerEnchantmentEffect(name, builder -> builder.persistent(EnchantmentValueEffect.CODEC));
